@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Antes de compartilhar, investigue. C1NC0 ajuda você a observar pistas e fazer melhores perguntas sobre uma notícia.">
+  <title>C1NC0 — Painel de Pensamento Crítico</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css"><script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#investigar">Pular para a análise</a>
+<header class="masthead"><a class="brand" href="/" aria-label="C1NC0, início">C1NC<span>0</span><i aria-hidden="true">✳</i></a><p>Painel de<br>pensamento crítico</p><a class="nav" href="#como-funciona">Entenda o painel <span aria-hidden="true">↗</span></a></header>
+<main>
+<section class="intro" aria-labelledby="hero-title">
+  <div><p class="eyebrow"><span class="dot" aria-hidden="true"></span> Uma pausa antes de compartilhar</p><h1 id="hero-title">Uma notícia.<br><em>Mais perguntas.</em><br>Melhores escolhas.</h1><p class="lead">Nem tudo cabe em “verdadeiro” ou “falso”. Observe o que uma notícia mostra, o que falta e o que merece uma segunda leitura.</p></div>
+  <aside class="field-note"><span class="note-number" aria-hidden="true">01 / OBSERVAR</span><svg viewBox="0 0 260 200" role="img" aria-label="Uma lupa sobre linhas de um texto"><path d="M30 40h135M30 61h110M30 82h135M30 103h90M30 124h135M30 145h110"/><circle cx="170" cy="89" r="54"/><path class="handle" d="m207 128 35 38"/><path class="spark" d="M213 19v20m-10-10h20"/></svg><p>A primeira pista é<br><strong>não ter pressa.</strong></p><span class="note-caption">Leia. Compare. Investigue.</span></aside>
+</section>
+<section class="workspace" id="investigar" aria-labelledby="analysis-title">
+  <div class="section-heading"><div><p class="eyebrow">Seu ponto de partida</p><h2 id="analysis-title">O que vamos investigar?</h2></div><span class="privacy">Sem guardar seu conteúdo</span></div>
+  <div class="entry-grid">
+    <form id="analysis-form" novalidate>
+      <fieldset class="mode-selector"><legend class="sr-only">Tipo de conteúdo</legend><label><input type="radio" name="mode" value="url" checked><span>Link da notícia</span></label><label><input type="radio" name="mode" value="text"><span>Colar um texto</span></label></fieldset>
+      <div id="url-fields"><label class="field-label" for="url">Endereço da notícia</label><input id="url" name="url" type="url" placeholder="https://site.com/noticia" autocomplete="url" aria-describedby="url-help form-error"><p class="help" id="url-help">Use um link HTTPS público. Páginas com bloqueio de acesso podem não ser coletadas.</p></div>
+      <div id="text-fields" hidden><label class="field-label" for="title">Título <span class="optional">(opcional)</span></label><input id="title" name="title" maxlength="300" type="text"><label class="field-label" for="text">Texto da notícia</label><textarea id="text" name="text" rows="7" minlength="100" maxlength="30000" aria-describedby="text-help form-error" placeholder="Cole o conteúdo que você quer investigar…"></textarea><p class="help" id="text-help">De 100 a 30.000 caracteres. Metadados da página não são verificados neste modo.</p></div>
+      <p id="form-error" class="error" role="alert" hidden></p>
+      <button class="primary" id="submit" type="submit">Observar a notícia <span aria-hidden="true">↗</span></button>
+      <p id="progress" class="help" role="status" aria-live="polite"></p>
+    </form>
+    <aside class="before"><span class="small-index">ANTES DE COMEÇAR</span><h3>Pistas, não um veredito.</h3><p>O painel organiza sinais observáveis e compara padrões de linguagem. Ele não checa os fatos da notícia.</p><p>Uma autoria ausente ou um resultado do modelo <strong>não prova que algo é falso.</strong></p><button type="button" class="example" id="example">Explorar um exemplo ilustrativo <span aria-hidden="true">→</span></button></aside>
+  </div>
+</section>
+<section id="results" class="results" aria-labelledby="result-title" hidden>
+  <div class="section-heading"><div><p class="eyebrow" id="result-source"></p><h2 id="result-title" tabindex="-1"></h2></div><button type="button" class="quiet" id="restart">Nova análise ↑</button></div>
+  <p id="sample-label" class="sample" hidden>Exemplo ilustrativo — dados inventados para explorar a interface; nenhuma inferência foi executada.</p>
+  <div class="result-intro"><span class="small-index">01 / O QUE PODEMOS OBSERVAR</span><p>Estas pistas ajudam a formular perguntas. Nenhuma delas, isolada ou em conjunto, confirma a notícia.</p></div>
+  <div class="observations" id="observations"></div>
+  <div class="next-step"><span aria-hidden="true">↗</span><div><h3>O próximo passo é seu.</h3><p>Busque a fonte original da afirmação, confira a data e compare a cobertura em veículos independentes. Se faltar contexto, espere antes de compartilhar.</p></div></div>
+  <details class="disclosure"><summary>Comparação experimental dos modelos <span class="detail-tag">Opcional</span></summary><div class="detail-body"><p>Os nomes “fake” e “true” são rótulos do conjunto de treinamento. Os modelos associam padrões a esses rótulos; não verificam a afirmação.</p><div id="predictions" class="model-grid"></div><p class="caution" id="model-warning"></p><p>Na avaliação publicada do grupo, GaussianNB teve acurácia de 53,1% e MultinomialNB de 83,4%. São resultados em um conjunto de teste específico, sem validação de uso com pessoas reais; não indicam a chance de esta notícia ser verdadeira.</p></div></details>
+  <details class="disclosure"><summary>Ver as 19 medidas técnicas <span class="detail-tag">Opcional</span></summary><div class="detail-body"><p>Medidas do texto e da página usadas pelo modelo estrutural. “Não disponível” indica um valor ausente, substituído pela mediana aprendida no treinamento. A medida chamada “coerência” calcula sobreposição de palavras entre título e texto; não mede coerência factual.</p><dl class="technical" id="technical"></dl></div></details>
+</section>
+<section id="como-funciona" class="method" aria-labelledby="method-title"><p class="eyebrow">Como usar este espaço</p><h2 id="method-title">Pensar melhor é um processo.</h2><div class="method-grid"><article><span>01</span><h3>Observe a origem</h3><p>Quem publicou? Há autoria e data? A referência permite chegar à fonte original?</p></article><article><span>02</span><h3>Busque contexto</h3><p>O título reflete o texto? A informação é atual? Há trechos ou imagens fora de contexto?</p></article><article><span>03</span><h3>Compare versões</h3><p>Outras fontes independentes sustentam a afirmação? O que ainda precisa ser confirmado?</p></article></div></section>
+</main>
+<footer><a class="brand" href="/">C1NC<span>0</span></a><p>Um instrumento para fazer perguntas.<br>Uma decisão informada continua sendo humana.</p><span>Projeto educacional · Modelos experimentais</span></footer>
+</body></html>

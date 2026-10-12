@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.*
+.vercel/
+test-results/
+models/*.joblib
+models/pt_core_news_sm/
