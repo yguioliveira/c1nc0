@@ -27,7 +27,7 @@ No Windows, ative `.venv\Scripts\Activate.ps1`. O painel local abre em http://12
 
 ## Estado de validação
 
-29 testes locais passaram: hashes, quatro casos de paridade dos classificadores, validação da API, rótulos sem probabilidade, limites e SSRF. A extração spaCy foi bloqueada pela política de Controle de Aplicativo do Windows desta máquina. `tests/test_nlp.py` é obrigatório no CI Linux; não deve ser ignorado para liberar deploy. Consulte [a auditoria](docs/AUDIT.md) para distinguir paridade de inferência de paridade completa da coleta/extração.
+30 testes locais passaram: hashes, quatro casos de paridade dos classificadores, validação da API, rótulos sem probabilidade, limites e SSRF. A extração spaCy foi bloqueada pela política de Controle de Aplicativo do Windows desta máquina; no CI Linux os 32 testes passaram, incluindo extração real e análise completa de texto. `tests/test_nlp.py` continua obrigatório e não deve ser ignorado para liberar deploy. Consulte [a auditoria](docs/AUDIT.md) para distinguir paridade de inferência de paridade completa da coleta/extração.
 
 O layout foi inspecionado em desktop e em 390 px, incluindo exemplo e detalhes. Não há certificação WCAG nem teste de usabilidade com pessoas reais. [Critérios de acessibilidade](docs/ACCESSIBILITY.md).
 

@@ -22,7 +22,7 @@ Os joblibs carregaram sem `InconsistentVersionWarning` no ambiente informado. N�
 
 Quatro casos com textos diferentes e vetores estruturais fixos (incluindo valores ausentes e todos ausentes) foram executados no serviço original auditado e registrados em `tests/parity_cases.json`. Os classificadores da implementação nova produziram os mesmos rótulos. Isso verifica inferência, montagem título + espaço + texto e conversão de valores; não constitui validação científica, cobertura ampla ou paridade ponta a ponta.
 
-O spaCy nativo foi bloqueado pelo Controle de Aplicativo do Windows. A extração linguística real, inclusive a paridade do modelo português e dos 19 cálculos, permanece pendente de Linux. O teste obrigatório no CI não usa mock do spaCy. Os testes de contrato da API simulam apenas as features; os classificadores são reais.
+O spaCy nativo foi bloqueado pelo Controle de Aplicativo do Windows. No CI Linux Ubuntu 24.04 / Python 3.12.15, os 32 testes passaram, incluindo extração linguística real e análise completa pela API. Esses testes não usam mock do spaCy. A paridade completa da coleta e das features contra o ambiente de treinamento ainda não foi medida; os quatro casos de paridade usam features fixas. Os testes de contrato da API simulam apenas as features; os classificadores são reais.
 
 ## Coleta e SSRF
 
@@ -40,4 +40,6 @@ Há risco de mudança de domínio/tempo, republicações semanticamente similare
 
 ## Resultado local
 
-29 testes passaram, seis alertas esperados de nomes de features: o imputer foi treinado com nomes e recebe vetor numpy na ordem original. Nenhum alerta de versão de desserialização. Um teste NLP falhou por política do sistema. A conferência visual incluiu desktop, 390 px, exemplo e divulgação progressiva. CI Linux e revisão de acessibilidade com leitores de tela reais permanecem necessários.
+30 testes locais passaram, seis alertas esperados de nomes de features: o imputer foi treinado com nomes e recebe vetor numpy na ordem original. Nenhum alerta de versão de desserialização. A execução nativa NLP local foi bloqueada por política do sistema; todos os 32 testes passaram no Linux, com sete alertas de nomes de features. A conferência visual incluiu desktop, 390 e 320 px, exemplo e divulgação progressiva. Revisão de acessibilidade com leitores de tela reais permanece necessária.
+
+A primeira medição de instalação no CI chegou a 516 MiB por incluir bytecode e ferramentas fora das dependências de execução. A instalação foi ajustada para `--no-compile`; o CI não gera bytecode. A medição do pacote de execução considera os arquivos registrados das versões exatas de `requirements-lock.txt` e os modelos, excluindo bytecode conforme `excludeFiles`. O tamanho final do bundle Vercel ainda depende do build do provedor, não realizado nesta tarefa.

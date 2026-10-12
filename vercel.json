@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "flask",
+  "installCommand": "pip install --no-compile -r requirements.txt",
   "buildCommand": "python scripts/prepare_models.py",
   "headers": [
     {"source": "/(.*)", "headers": [
