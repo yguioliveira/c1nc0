@@ -9,6 +9,10 @@ Documentação consultada em 12/10/2026:
 - https://vercel.com/docs/functions/runtimes/python
 - https://scikit-learn.org/stable/model_persistence.html
 
+`requirements.txt` contém diretamente todas as dependências fixadas, sem inclusão `-r requirements-lock.txt`. O primeiro build com Vercel CLI 62.7.0 falhou ao resolver essa inclusão antes da instalação, embora o formato seja aceito pelo pip. A lista foi expandida sem mudar versões. `requirements-lock.txt` permanece como snapshot da resolução auditada; a instalação e o orçamento de tamanho usam `requirements.txt`.
+
+A falha foi reproduzida localmente com `discoverPythonPackage` do pacote oficial `@vercel/python-analysis` 0.14.0, usado por `@vercel/python` 23.0.0 na CLI 62.7.0. A fixture com inclusão falhou na posição 0, mesmo com o arquivo incluído presente; a fixture com a lista expandida foi convertida corretamente. Essa verificação testa a etapa de leitura do manifesto, sem executar deploy ou comprovar o build completo na plataforma.
+
 ## Antes de publicar
 
 1. Confirmar que o CI Linux do commit a publicar passou, incluindo `tests/test_nlp.py`, integridade e orçamento do bundle. Os 32 testes passaram no Linux, inclusive análise completa; nesta máquina Windows a biblioteca nativa spaCy está bloqueada.
