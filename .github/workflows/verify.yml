@@ -14,8 +14,9 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - run: pip install -r backend/requirements.txt
+      - run: pip install -r requirements-dev.txt
       - run: python scripts/prepare_models.py
       - run: npm ci
+      - run: npm run format:check
       - run: npm run build
       - run: python -m unittest discover -s backend/tests -v

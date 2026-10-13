@@ -5,13 +5,127 @@ const NETWORK_RADIUS = 1.28
 const LONGITUDE_STEP = 6
 const LATITUDE_STEP = 6
 const CONTINENTS: number[][][] = [
-  [[-168, 70], [-150, 72], [-135, 65], [-125, 55], [-124, 48], [-117, 32], [-108, 25], [-97, 18], [-90, 15], [-83, 9], [-77, 8], [-79, 25], [-67, 45], [-60, 53], [-78, 60], [-95, 72], [-120, 75], [-145, 72]],
-  [[-52, 82], [-32, 78], [-20, 70], [-40, 59], [-55, 62], [-62, 72]],
-  [[-81, 12], [-72, 10], [-63, 6], [-52, 2], [-44, -3], [-35, -8], [-39, -20], [-50, -30], [-60, -39], [-69, -55], [-75, -42], [-78, -20]],
-  [[-11, 36], [-10, 44], [-5, 50], [2, 54], [8, 58], [18, 70], [32, 72], [45, 66], [60, 72], [78, 70], [95, 78], [120, 72], [140, 58], [160, 60], [178, 52], [165, 43], [145, 38], [135, 33], [122, 22], [110, 8], [100, 2], [105, -5], [120, -8], [130, -5], [140, -8], [153, -25], [145, -39], [130, -35], [115, -30], [112, -10], [102, 0], [90, 8], [80, 7], [75, 19], [65, 25], [55, 25], [48, 30], [40, 40], [30, 38], [22, 34], [15, 37], [8, 42], [0, 42], [-5, 36]],
-  [[-17, 36], [-5, 37], [10, 34], [25, 31], [34, 20], [42, 12], [50, 10], [48, -5], [40, -15], [34, -28], [20, -35], [12, -18], [5, -5], [-5, 5], [-15, 15]],
-  [[112, -11], [130, -10], [145, -15], [154, -27], [148, -39], [134, -44], [118, -35], [113, -24]],
-  [[47, -13], [50, -16], [49, -25], [45, -24]],
+  [
+    [-168, 70],
+    [-150, 72],
+    [-135, 65],
+    [-125, 55],
+    [-124, 48],
+    [-117, 32],
+    [-108, 25],
+    [-97, 18],
+    [-90, 15],
+    [-83, 9],
+    [-77, 8],
+    [-79, 25],
+    [-67, 45],
+    [-60, 53],
+    [-78, 60],
+    [-95, 72],
+    [-120, 75],
+    [-145, 72],
+  ],
+  [
+    [-52, 82],
+    [-32, 78],
+    [-20, 70],
+    [-40, 59],
+    [-55, 62],
+    [-62, 72],
+  ],
+  [
+    [-81, 12],
+    [-72, 10],
+    [-63, 6],
+    [-52, 2],
+    [-44, -3],
+    [-35, -8],
+    [-39, -20],
+    [-50, -30],
+    [-60, -39],
+    [-69, -55],
+    [-75, -42],
+    [-78, -20],
+  ],
+  [
+    [-11, 36],
+    [-10, 44],
+    [-5, 50],
+    [2, 54],
+    [8, 58],
+    [18, 70],
+    [32, 72],
+    [45, 66],
+    [60, 72],
+    [78, 70],
+    [95, 78],
+    [120, 72],
+    [140, 58],
+    [160, 60],
+    [178, 52],
+    [165, 43],
+    [145, 38],
+    [135, 33],
+    [122, 22],
+    [110, 8],
+    [100, 2],
+    [105, -5],
+    [120, -8],
+    [130, -5],
+    [140, -8],
+    [153, -25],
+    [145, -39],
+    [130, -35],
+    [115, -30],
+    [112, -10],
+    [102, 0],
+    [90, 8],
+    [80, 7],
+    [75, 19],
+    [65, 25],
+    [55, 25],
+    [48, 30],
+    [40, 40],
+    [30, 38],
+    [22, 34],
+    [15, 37],
+    [8, 42],
+    [0, 42],
+    [-5, 36],
+  ],
+  [
+    [-17, 36],
+    [-5, 37],
+    [10, 34],
+    [25, 31],
+    [34, 20],
+    [42, 12],
+    [50, 10],
+    [48, -5],
+    [40, -15],
+    [34, -28],
+    [20, -35],
+    [12, -18],
+    [5, -5],
+    [-5, 5],
+    [-15, 15],
+  ],
+  [
+    [112, -11],
+    [130, -10],
+    [145, -15],
+    [154, -27],
+    [148, -39],
+    [134, -44],
+    [118, -35],
+    [113, -24],
+  ],
+  [
+    [47, -13],
+    [50, -16],
+    [49, -25],
+    [45, -24],
+  ],
 ]
 
 function isLand(longitude: number, latitude: number) {
@@ -20,7 +134,8 @@ function isLand(longitude: number, latitude: number) {
     for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
       const [xi, yi] = polygon[i]
       const [xj, yj] = polygon[j]
-      const intersects = yi > latitude !== yj > latitude &&
+      const intersects =
+        yi > latitude !== yj > latitude &&
         longitude < ((xj - xi) * (latitude - yi)) / (yj - yi) + xi
       if (intersects) inside = !inside
     }
@@ -28,14 +143,20 @@ function isLand(longitude: number, latitude: number) {
   })
 }
 
-export default function AIVisualization({ active = false }: { active?: boolean }) {
+export default function AIVisualization({
+  active = false,
+}: {
+  active?: boolean
+}) {
   const host = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const element = host.current
     if (!element) return
 
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const reduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
     renderer.setClearColor(0x000000, 0)
@@ -46,7 +167,7 @@ export default function AIVisualization({ active = false }: { active?: boolean }
     camera.position.z = 6.6
 
     const core = new THREE.Group()
-    core.rotation.z = -0.20
+    core.rotation.z = -0.2
     scene.add(core)
 
     const dentSurface = new THREE.Mesh(
@@ -95,17 +216,30 @@ export default function AIVisualization({ active = false }: { active?: boolean }
         ]
         const landCorners = corners.filter((index) => nodeLand[index] === 1)
         if (landCorners.length < 3) continue
-        const triangles = landCorners.length === 4
-          ? [corners[0], corners[1], corners[2], corners[1], corners[3], corners[2]]
-          : landCorners
+        const triangles =
+          landCorners.length === 4
+            ? [
+                corners[0],
+                corners[1],
+                corners[2],
+                corners[1],
+                corners[3],
+                corners[2],
+              ]
+            : landCorners
         triangles.forEach((index) => {
-          const point = nodePositions[index].clone().setLength(NETWORK_RADIUS * 1.004)
+          const point = nodePositions[index]
+            .clone()
+            .setLength(NETWORK_RADIUS * 1.004)
           landVertices.push(point.x, point.y, point.z)
         })
       }
     })
     const landGeometry = new THREE.BufferGeometry()
-    landGeometry.setAttribute('position', new THREE.Float32BufferAttribute(landVertices, 3))
+    landGeometry.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(landVertices, 3),
+    )
     const landMaterial = new THREE.MeshBasicMaterial({
       color: 0x37bd8c,
       transparent: true,
@@ -130,18 +264,27 @@ export default function AIVisualization({ active = false }: { active?: boolean }
           const from = nodePositions[index]
           const to = nodePositions[neighbor]
           const landWeight = (nodeLand[index] + nodeLand[neighbor]) * 0.5
-        edgeVertices.push(from.x, from.y, from.z, to.x, to.y, to.z)
-        const phase = Math.random()
-        edgePhases.push(phase, phase)
+          edgeVertices.push(from.x, from.y, from.z, to.x, to.y, to.z)
+          const phase = Math.random()
+          edgePhases.push(phase, phase)
           edgeLand.push(landWeight, landWeight)
         })
       }
     })
 
     const edgeGeometry = new THREE.BufferGeometry()
-    edgeGeometry.setAttribute('position', new THREE.Float32BufferAttribute(edgeVertices, 3))
-    edgeGeometry.setAttribute('phase', new THREE.Float32BufferAttribute(edgePhases, 1))
-    edgeGeometry.setAttribute('land', new THREE.Float32BufferAttribute(edgeLand, 1))
+    edgeGeometry.setAttribute(
+      'position',
+      new THREE.Float32BufferAttribute(edgeVertices, 3),
+    )
+    edgeGeometry.setAttribute(
+      'phase',
+      new THREE.Float32BufferAttribute(edgePhases, 1),
+    )
+    edgeGeometry.setAttribute(
+      'land',
+      new THREE.Float32BufferAttribute(edgeLand, 1),
+    )
     edgeGeometry.setAttribute(
       'progress',
       new THREE.Float32BufferAttribute(
@@ -202,16 +345,25 @@ export default function AIVisualization({ active = false }: { active?: boolean }
     const pointGeometry = new THREE.BufferGeometry()
     pointGeometry.setAttribute(
       'position',
-      new THREE.Float32BufferAttribute(nodePositions.flatMap((point) => point.toArray()), 3),
+      new THREE.Float32BufferAttribute(
+        nodePositions.flatMap((point) => point.toArray()),
+        3,
+      ),
     )
     pointGeometry.setAttribute(
       'phase',
       new THREE.Float32BufferAttribute(
-        Array.from({ length: nodePositions.length }, () => Math.random() * Math.PI * 2),
+        Array.from(
+          { length: nodePositions.length },
+          () => Math.random() * Math.PI * 2,
+        ),
         1,
       ),
     )
-    pointGeometry.setAttribute('land', new THREE.Float32BufferAttribute(nodeLand, 1))
+    pointGeometry.setAttribute(
+      'land',
+      new THREE.Float32BufferAttribute(nodeLand, 1),
+    )
     const pointMaterial = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
@@ -283,7 +435,10 @@ export default function AIVisualization({ active = false }: { active?: boolean }
         }
       `,
     })
-    const glow = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 1.45), glowMaterial)
+    const glow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.45, 1.45),
+      glowMaterial,
+    )
     glow.position.z = -0.1
     core.add(glow)
 
@@ -293,7 +448,10 @@ export default function AIVisualization({ active = false }: { active?: boolean }
       opacity: 0.17,
       depthWrite: false,
     })
-    const orbit = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.004, 6, 180), orbitMaterial)
+    const orbit = new THREE.Mesh(
+      new THREE.TorusGeometry(1.55, 0.004, 6, 180),
+      orbitMaterial,
+    )
     orbit.rotation.set(1.12, 0.18, -0.22)
     core.add(orbit)
 
@@ -327,7 +485,10 @@ export default function AIVisualization({ active = false }: { active?: boolean }
       const intersection = raycaster.intersectObject(dentSurface, false)[0]
       dentTarget = intersection ? 1 : 0
       if (intersection) {
-        dentPoint.copy(core.worldToLocal(intersection.point.clone())).normalize().multiplyScalar(NETWORK_RADIUS)
+        dentPoint
+          .copy(core.worldToLocal(intersection.point.clone()))
+          .normalize()
+          .multiplyScalar(NETWORK_RADIUS)
       }
       if (reduced) draw()
     }
@@ -348,14 +509,20 @@ export default function AIVisualization({ active = false }: { active?: boolean }
       pointMaterial.uniforms.time.value = time
       edgeMaterial.uniforms.dentPoint.value.copy(dentPoint)
       pointMaterial.uniforms.dentPoint.value.copy(dentPoint)
-      edgeMaterial.uniforms.dent.value += (dentTarget - edgeMaterial.uniforms.dent.value) * 0.12
-      pointMaterial.uniforms.dent.value += (dentTarget - pointMaterial.uniforms.dent.value) * 0.12
+      edgeMaterial.uniforms.dent.value +=
+        (dentTarget - edgeMaterial.uniforms.dent.value) * 0.12
+      pointMaterial.uniforms.dent.value +=
+        (dentTarget - pointMaterial.uniforms.dent.value) * 0.12
       for (const material of [edgeMaterial, pointMaterial, glowMaterial]) {
         material.uniforms.pulse.value +=
-          ((active || pointer.hovering ? 1 : 0) - material.uniforms.pulse.value) * 0.035
+          ((active || pointer.hovering ? 1 : 0) -
+            material.uniforms.pulse.value) *
+          0.035
       }
-      core.rotation.y = (reduced ? 0 : Math.sin(time * 0.3) * 0.16) + pointer.x * 0.24
-      core.rotation.x = (reduced ? 0 : Math.sin(time * 0.24) * 0.05) - pointer.y * 0.18
+      core.rotation.y =
+        (reduced ? 0 : Math.sin(time * 0.3) * 0.16) + pointer.x * 0.24
+      core.rotation.x =
+        (reduced ? 0 : Math.sin(time * 0.24) * 0.05) - pointer.y * 0.18
       orbit.rotation.z += reduced ? 0 : 0.001
       orbitTwo.rotation.y += reduced ? 0 : 0.0007
       renderer.render(scene, camera)
@@ -397,5 +564,11 @@ export default function AIVisualization({ active = false }: { active?: boolean }
     }
   }, [active])
 
-  return <div ref={host} className={`ai-visual ${active ? 'is-active' : ''}`} aria-hidden="true" />
+  return (
+    <div
+      ref={host}
+      className={`ai-visual ${active ? 'is-active' : ''}`}
+      aria-hidden="true"
+    />
+  )
 }

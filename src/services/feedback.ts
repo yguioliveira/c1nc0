@@ -5,14 +5,22 @@ export type FeedbackSubmission = {
   clarity_question: string
   clarity: 'Sim, foi fácil' | 'Em parte' | 'Não foi fácil'
   helpful_section_question: string
-  helpful_section: 'Resumo e dados da matéria' | 'Trechos para conferir' | 'Checklist de conferência' | 'Outro recurso' | null
+  helpful_section:
+    | 'Resumo e dados da matéria'
+    | 'Trechos para conferir'
+    | 'Checklist de conferência'
+    | 'Outro recurso'
+    | null
   comment_question: string
   comment: string | null
   page_path: string
 }
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '')
-const supabaseKey = (import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || import.meta.env.VITE_SUPABASE_ANON_KEY)?.trim()
+const supabaseKey = (
+  import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+  import.meta.env.VITE_SUPABASE_ANON_KEY
+)?.trim()
 
 export const feedbackIsConfigured = Boolean(supabaseUrl && supabaseKey)
 
@@ -32,6 +40,8 @@ export async function submitFeedback(feedback: FeedbackSubmission) {
   })
 
   if (!response.ok) {
-    throw new Error('Não foi possível enviar agora. Tente novamente em instantes.')
+    throw new Error(
+      'Não foi possível enviar agora. Tente novamente em instantes.',
+    )
   }
 }
