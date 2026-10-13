@@ -15,5 +15,10 @@ jobs:
           cache: pip
       - run: pip install --no-compile -r requirements-dev.txt
       - run: python scripts/prepare_models.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/guide.test.cjs
       - run: python -m pytest -q
       - run: python scripts/bundle_budget.py
+

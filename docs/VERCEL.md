@@ -22,10 +22,11 @@ A falha foi reproduzida localmente com `discoverPythonPackage` do pacote oficial
 5. Habilitar proteção de tráfego/rate limiting na plataforma antes de acesso público. HTTPS público e coleta limitada não substituem proteção contra abuso de volume. Não há banco, segredos ou Supabase necessários.
 6. Executar `/api/health`, análise de texto, análise de link público autorizado, bloqueio de IP privado e timeout. Conferir resultados em celular e desktop, teclado, leitor de tela e 200% de zoom. Logs não devem reter conteúdos enviados.
 
-O primeiro acesso pode demorar pelo carregamento de bibliotecas/modelos. spaCy e classificadores são cacheados por processo, não compartilhados entre instâncias. O frontend cancela a espera após 60 s; o cancelamento no cliente não interrompe necessariamente o processamento do servidor.
+O caminho principal `/api/observe` não carrega spaCy nem os classificadores; essas importações ocorrem somente quando o usuário solicita `/api/experimental`. A plataforma e o site consultado ainda podem introduzir espera. O frontend espera até 15 s por pistas e até 60 s pela análise opcional. O cancelamento no cliente não interrompe necessariamente o processamento do servidor. O roteiro manual fica disponível durante a espera. Veja `docs/GUIDANCE.md` para medições locais e limitações.
 
 O build depende da disponibilidade pública de `raw.githubusercontent.com` e do snapshot original. Se ele for removido, o build falha de forma explícita; não há fallback para a branch atual ou artefatos não verificados. Para independência futura, migrar os binários para armazenamento autorizado mantendo os mesmos hashes. Downloads só ocorrem na preparação/build; a função servindo o público não baixa modelos.
 
 O CI Linux validou o empacotamento sem bytecode: 421,2 MiB de dependências de execução e modelos, abaixo do orçamento de 470 MiB. Essa medição não inclui o empacotamento final do provedor e não substitui a conferência no primeiro build Vercel.
 
 Não há workflow de deploy neste repositório e nenhum projeto/deploy Vercel foi criado neste trabalho. Importar um repositório na Vercel costuma iniciar build/deploy; realizar essa etapa somente após pedido específico do usuário.
+

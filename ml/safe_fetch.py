@@ -8,6 +8,8 @@ from urllib.parse import urlsplit, urljoin, quote
 
 MAX_BYTES = 2_000_000
 MAX_HOPS = 4
+TIME_BUDGET = 10
+OPERATION_TIMEOUT = 4
 
 class CollectionError(ValueError):
     pass
@@ -49,13 +51,13 @@ class PinnedHTTPS(http.client.HTTPSConnection):
             raise
 
 def fetch_html(url):
-    deadline = time.monotonic() + 20
+    deadline = time.monotonic() + TIME_BUDGET
     for hop in range(MAX_HOPS + 1):
         parsed, host, answer = destination(url)
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise CollectionError("A coleta excedeu o tempo permitido.")
-        connection = PinnedHTTPS(host, answer, min(remaining, 6))
+        connection = PinnedHTTPS(host, answer, min(remaining, OPERATION_TIMEOUT))
         response = None
         try:
             path = quote(parsed.path or "/", safe="/%:@!$&'()*+,;=-._~")
@@ -81,7 +83,7 @@ def fetch_html(url):
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     raise CollectionError("A coleta excedeu o tempo permitido.")
-                network_socket.settimeout(min(remaining, 6))
+                network_socket.settimeout(min(remaining, OPERATION_TIMEOUT))
                 chunk = response.read1(min(65536, MAX_BYTES + 1 - size))
                 if not chunk:
                     break

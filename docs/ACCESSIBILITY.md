@@ -17,3 +17,9 @@ Cuidados de conteúdo: saídas ilustrativas identificadas; rótulos técnicos as
 Em 12/10/2026, axe-core 4.14.0 foi executado no novo tema escuro no navegador local com regras `wcag2a`, `wcag2aa`, `wcag21aa` e `wcag22aa`. Não foram encontradas violações na entrada inicial (24 verificações aprovadas) nem no exemplo com ambas as seções técnicas expandidas (27 verificações aprovadas). O [relatório resumido](accessibility-report.json) registra os resultados.
 
 Nos dois estados, a ferramenta deixou parte da análise de contraste como inconclusiva, exigindo conferência manual. Os contrastes principais medidos estão registrados acima; a avaliação não cobre todos os estados, leitores de tela ou conformidade WCAG integral. A página de QA tinha um botão adicional para executar a checagem, não incluído na aplicação publicada.
+
+## Revisão do roteiro — 12/10/2026
+
+A interface agora inclui botão “Texto maior” (21 px na raiz), checklist com grupos de radio nativos, anotações rotuladas, instruções progressivas e retorno textual de próximo passo. As preferências de movimento e tamanho de texto são as únicas informações persistidas no navegador. A consulta aos modelos exige ação explícita, sem bloquear o roteiro. Informações faltantes usam texto neutro, sem códigos de cores de “verdade/falso”.
+
+Axe-core 4.14.0: zero violações na entrada nova (27 verificações aprovadas) e no resultado de texto com primeiro passo e leitura detalhada expandidos (26 aprovadas). Contrast e aria-prohibited-attr ficaram inconclusivos no segundo estado e exigem revisão manual. A avaliação é parcial. Tela de 320 px com fonte ampliada não apresentou overflow horizontal. Navegador confirmou seleção de resposta, mudança do próximo passo e cópia com anotações e limites. Testes com leitores de tela e pessoas reais continuam pendentes.
