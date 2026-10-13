@@ -22,4 +22,6 @@ O primeiro acesso pode demorar pelo carregamento de bibliotecas/modelos. spaCy e
 
 O build depende da disponibilidade pública de `raw.githubusercontent.com` e do snapshot original. Se ele for removido, o build falha de forma explícita; não há fallback para a branch atual ou artefatos não verificados. Para independência futura, migrar os binários para armazenamento autorizado mantendo os mesmos hashes. Downloads só ocorrem na preparação/build; a função servindo o público não baixa modelos.
 
+O CI Linux validou o empacotamento sem bytecode: 421,2 MiB de dependências de execução e modelos, abaixo do orçamento de 470 MiB. Essa medição não inclui o empacotamento final do provedor e não substitui a conferência no primeiro build Vercel.
+
 Não há workflow de deploy neste repositório e nenhum projeto/deploy Vercel foi criado neste trabalho. Importar um repositório na Vercel costuma iniciar build/deploy; realizar essa etapa somente após pedido específico do usuário.
