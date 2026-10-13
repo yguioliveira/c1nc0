@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import math
-import importlib.util
 import re
 from functools import lru_cache
 from pathlib import Path
@@ -74,72 +73,6 @@ def load_models() -> dict:
     except Exception as exc:
         print(f"Não foi possível carregar os arquivos da análise: {type(exc).__name__}: {exc}", flush=True)
         raise HTTPException(status_code=503, detail="Os arquivos da análise precisam ser atualizados. Reinicie a aplicação ou confira as dependências do backend.") from exc
-
-
-@lru_cache(maxsize=1)
-def load_portuguese_nlp():
-    model_path = MODELS / "pt_core_news_sm"
-    if not model_path.is_dir():
-        return None
-    if importlib.util.find_spec("spacy") is None:
-        return None
-    try:
-        import spacy
-        return spacy.load(model_path)
-    except Exception as exc:
-        print(f"Não foi possível carregar o pacote de idioma: {type(exc).__name__}: {exc}", flush=True)
-        return None
-
-
-def extract_url_features(page: dict, nlp) -> dict[str, float]:
-    title = page.get("title") or ""
-    body = " ".join(page.get("paragraphs") or [])
-    full_text = f"{title} {body}".strip()
-    words = re.findall(r"\b[\wÀ-ÿ]+\b", full_text, flags=re.UNICODE)
-    lower_words = [word.lower() for word in words]
-    sentences = [sentence.strip() for sentence in re.split(r"[.!?]+", full_text) if sentence.strip()]
-    sentence_count = max(len(sentences), 1)
-    doc = nlp(full_text)
-
-    verbs = sum(token.pos_ == "VERB" for token in doc)
-    nouns = sum(token.pos_ in {"NOUN", "PROPN"} for token in doc)
-    adjectives = sum(token.pos_ == "ADJ" for token in doc)
-    adverbs = sum(token.pos_ == "ADV" for token in doc)
-    pronouns = sum(token.pos_ == "PRON" for token in doc)
-    subjunctive_or_imperative = sum(
-        token.pos_ == "VERB" and any(mood in {"Sub", "Imp"} for mood in token.morph.get("Mood"))
-        for token in doc
-    )
-    content_lemmas = [
-        token.lemma_.lower() for token in doc
-        if token.pos_ in {"NOUN", "PROPN", "VERB", "ADJ", "ADV"} and token.is_alpha
-    ]
-    title_words = {word.lower() for word in re.findall(r"\b[\wÀ-ÿ]+\b", title, flags=re.UNICODE)}
-    body_words = {word.lower() for word in re.findall(r"\b[\wÀ-ÿ]+\b", body, flags=re.UNICODE)}
-
-    return {
-        "qtd_links_externos": float(page.get("external_link_count", 0)),
-        "qtd_dominios_externos": float(page.get("external_count", 0)),
-        "num_tokens": float(len(words)),
-        "num_palavras": float(len(words)),
-        "num_types": float(len(set(lower_words))),
-        "num_verbos": float(verbs),
-        "num_substantivos": float(nouns),
-        "num_adjetivos": float(adjectives),
-        "num_adverbios": float(adverbs),
-        "num_pronomes": float(pronouns),
-        "num_verbos_subjuntivo_imperativo": float(subjunctive_or_imperative),
-        "num_palavras_maiusculas": float(sum(len(word) > 1 and word.isupper() for word in words)),
-        "num_caracteres": float(len(full_text)),
-        "comprimento_medio_sentenca": len(words) / sentence_count if words else 0.0,
-        "comprimento_medio_palavra": float(np.mean([len(word) for word in words])) if words else 0.0,
-        # The notebook relies on LanguageTool/Java for this feature. Preserve it as
-        # missing so the fitted pipeline imputes its training-set median.
-        "percentual_erros_ortograficos": np.nan,
-        "emotividade": (adjectives + adverbs) / (nouns + verbs) if nouns + verbs else 0.0,
-        "diversidade_lexical": len(set(content_lemmas)) / len(content_lemmas) if content_lemmas else 0.0,
-        "coerencia_titulos_pct": len(title_words & body_words) / len(title_words) * 100 if title_words else 0.0,
-    }
 
 
 def _class_label(value: object) -> str:
