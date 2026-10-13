@@ -50,5 +50,25 @@
     "primary_button": 10.49,
     "cyan_heading": 13.82,
     "violet_heading": 8.48
+  },
+  "guided_revision": {
+    "evaluated_on": "2026-10-12",
+    "initial": {
+      "violations": [],
+      "passes": 27,
+      "incomplete": [
+        "color-contrast"
+      ]
+    },
+    "text_result_with_first_step_and_reading_open": {
+      "violations": [],
+      "passes": 26,
+      "incomplete": [
+        "aria-prohibited-attr",
+        "color-contrast"
+      ]
+    },
+    "mobile_320_with_large_text_overflow": false,
+    "clipboard_notes_and_next_action_verified": true
   }
 }

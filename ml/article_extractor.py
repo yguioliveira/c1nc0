@@ -95,10 +95,13 @@ def similaridade(a, b):
     return round(SequenceMatcher(None, a.lower().strip(), b.lower().strip()).ratio() * 100, 1)
 
 
-def coletar_noticia(url):
+def coletar_noticia(url, focused=False):
     html, final_url = fetch_html(url)
+    return parse_article(html, final_url, original_url=url, focused=focused)
+
+def parse_article(html, final_url, original_url=None, focused=False):
     response = SimpleNamespace(text=html, url=final_url)
-    dados = {"url": url, "url_final": final_url, "dominio": obter_dominio(final_url), "http_status": 200}
+    dados = {"url": original_url or final_url, "url_final": final_url, "dominio": obter_dominio(final_url), "http_status": 200}
     soup = BeautifulSoup(response.text, "lxml")
     dados["titulo_html"] = soup.title.get_text(" ", strip=True) if soup.title else None
     h1 = soup.find("h1")
@@ -118,15 +121,22 @@ def coletar_noticia(url):
     dados["canonical"] = canonical.get("href") if canonical else None
     dados["imagem"] = obter_meta(soup, "og:image") or normalizar_imagem(procurar_json_ld(json_ld, "image"))
 
-    # Mesma estratégia do notebook: parágrafos com ao menos 30 caracteres.
+    content = soup
+    dados["reference_scope"] = "page"
+    if focused:
+        content = soup.find("article") or soup.find("main") or soup
+        dados["reference_scope"] = content.name if content.name in ("article", "main") else "page"
+        for tag in list(content.find_all(["nav", "header", "footer", "aside", "script", "style", "form"])):
+            tag.decompose()
+    # Keep the legacy full-page paragraph strategy unless focused collection is requested.
     textos = []
-    for p in soup.find_all("p"):
+    for p in content.find_all("p"):
         trecho = re.sub(r"\s+", " ", p.get_text(" ", strip=True)).strip()
         if len(trecho) >= 30:
             textos.append(trecho)
     dados["texto"] = re.sub(r"\s+", " ", " ".join(textos)).strip()
 
-    links, dominios = extrair_links_externos(soup, response.url)
+    links, dominios = extrair_links_externos(content, response.url)
     dados["links_externos"] = links
     dados["qtd_links_externos"] = len(links)
     dados["dominios_externos"] = dominios
