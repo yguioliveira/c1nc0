@@ -1,5 +1,6 @@
 {
   "evaluated_on": "2026-10-12",
+  "design": "Dark investigation interface: Raycast lighting + HUD observatory",
   "scope": "Local browser QA: initial form and illustrative result with both technical sections expanded; additional QA button present",
   "tags": [
     "wcag2a",
@@ -16,7 +17,7 @@
         "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds"
       }
     ],
-    "passes": 25
+    "passes": 24
   },
   "expanded": {
     "version": "4.14.0",
@@ -28,5 +29,26 @@
       }
     ],
     "passes": 27
+  },
+  "layout": {
+    "desktop": 1360,
+    "mobile": [
+      390,
+      320
+    ],
+    "horizontal_overflow": false
+  },
+  "motion": {
+    "pause_control_verified": true,
+    "preference_persistence_verified": true,
+    "reduced_motion_supported": true,
+    "reduced_motion_emulation_tested": false
+  },
+  "contrast": {
+    "main_text": 17.58,
+    "help_text": 8.41,
+    "primary_button": 10.49,
+    "cyan_heading": 13.82,
+    "violet_heading": 8.48
   }
 }
