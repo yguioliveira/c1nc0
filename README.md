@@ -46,10 +46,10 @@ Não é preciso configurar banco ou chaves para analisar notícias. O Supabase �
 git clone https://github.com/yguioliveira/c1nc0.git
 cd c1nc0
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install -r config/requirements-dev.txt
 .\.venv\Scripts\python.exe scripts/prepare_models.py
 npm.cmd ci
-Copy-Item .env.example .env.local
+Copy-Item config/.env.example .env.local
 npm.cmd run dev
 ```
 
@@ -62,10 +62,10 @@ git clone https://github.com/yguioliveira/c1nc0.git
 cd c1nc0
 python3.12 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-dev.txt
+python -m pip install -r config/requirements-dev.txt
 python scripts/prepare_models.py
 npm ci
-cp .env.example .env.local
+cp config/.env.example .env.local
 npm run dev
 ```
 
@@ -73,17 +73,18 @@ Abra o endereço mostrado pelo Vite. O script inicia a API em uma porta disponí
 
 ## Comandos úteis
 
-| Comando                                           | Uso                                         |
-| ------------------------------------------------- | ------------------------------------------- |
-| `npm run dev`                                     | Interface e API locais                      |
-| `npm run dev:web`                                 | Só a interface; exige API separada          |
-| `npm run typecheck`                               | Verificação de tipos                        |
-| `npm run build`                                   | Build de produção da interface              |
-| `npm run preview`                                 | Prévia estática do build, sem iniciar a API |
-| `npm run format`                                  | Formatar arquivos compatíveis com Prettier  |
-| `npm run format:check`                            | Conferir formatação sem editar              |
-| `python scripts/prepare_models.py`                | Baixar ou verificar os modelos              |
-| `python -m unittest discover -s backend/tests -v` | Testes da API e dos modelos                 |
+| Comando                                           | Uso                                                 |
+| ------------------------------------------------- | --------------------------------------------------- |
+| `npm run dev`                                     | Interface e API locais                              |
+| `npm run dev:web`                                 | Só a interface; exige API separada                  |
+| `npm run check:dev`                               | Conferir os caminhos do servidor de desenvolvimento |
+| `npm run typecheck`                               | Verificação de tipos                                |
+| `npm run build`                                   | Build de produção da interface                      |
+| `npm run preview`                                 | Prévia estática do build, sem iniciar a API         |
+| `npm run format`                                  | Formatar arquivos compatíveis com Prettier          |
+| `npm run format:check`                            | Conferir formatação sem editar                      |
+| `python scripts/prepare_models.py`                | Baixar ou verificar os modelos                      |
+| `python -m unittest discover -s backend/tests -v` | Testes da API e dos modelos                         |
 
 Os comandos `python` acima pressupõem o ambiente virtual ativado. No PowerShell, também é possível usar diretamente `.\.venv\Scripts\python.exe`.
 
@@ -99,25 +100,25 @@ Abra `http://127.0.0.1:8000` e `http://127.0.0.1:8000/api/health`.
 ## Organização
 
 ```text
-src/
-  App.tsx                  # Estado e fluxo da aplicação
-  components/
-    layout/                # Cabeçalho, apresentação e rodapé
-    analysis/              # Entrada, pistas, modelos e checklist
-  content/                 # Explicações das medidas técnicas
-  lib/                     # Utilitários compartilhados
-  services/                # Comunicação com API e feedback
-  styles/                  # Tema global e estilos da análise
-backend/
-  app.py                   # Rotas, extração e roteiro da notícia
-  naive_bayes.py           # Inferência dos modelos existentes
-  safe_fetch.py            # Coleta HTTPS e proteção de endereços
-  models/                  # Manifesto e metadados; binários ignorados
-  tests/                   # Testes automatizados
+frontend/
+  index.html               # Entrada da interface
+  src/
+    App.tsx                # Estado e fluxo da aplicação
+    components/
+      layout/              # Cabeçalho, apresentação e rodapé
+      analysis/            # Entrada, pistas, modelos e checklist
+    content/               # Explicações das medidas técnicas
+    lib/                   # Utilitários compartilhados
+    services/              # Comunicação com API e feedback
+    styles/                # Tema e layout responsivo
+backend/                   # API, coleta, inferência e testes
+config/                    # Vite, TypeScript, ambiente de exemplo e requisitos dev
 scripts/                   # Desenvolvimento e preparação de modelos
-docs/                      # Arquitetura, configuração e publicação
+docs/                      # Arquitetura, configuração, deploy e atribuição
 supabase/                  # SQL e instruções do feedback opcional
 ```
+
+Os arquivos de descoberta automática continuam na raiz: npm usa `package.json` e o lockfile; Vercel usa `vercel.json`, `pyproject.toml` e `requirements.txt`; Git e editores usam os arquivos de regras. A configuração do Prettier está no próprio `package.json`. O ambiente real `.env.local` fica na raiz e não é versionado.
 
 ## Modelos e limites
 
@@ -134,7 +135,7 @@ O projeto tem testes de build, API, modelos reais e coleta segura. Não há cert
 - [Arquitetura e API](docs/ARCHITECTURE.md)
 - [Variáveis de ambiente e feedback](docs/CONFIGURATION.md)
 - [Deploy na Vercel e diagnóstico](docs/DEPLOYMENT.md)
-- [Origem, autorização e reutilização](THIRD_PARTY.md)
+- [Origem, autorização e reutilização](docs/THIRD_PARTY.md)
 - [Configuração do Supabase](supabase/README.md)
 
 ## Desenvolvimento
@@ -145,6 +146,6 @@ Não versione `.env.local`, chaves, dependências, `dist/` ou binários dos mode
 
 ## Origem e autorização
 
-Esta implementação usa a base do projeto próprio `yguioliveira/Challenge` e componentes técnicos do grupo `Marcioalexs/ResidenciaIA`, com reutilização autorizada pelo usuário. A atribuição e os commits de origem estão em [THIRD_PARTY.md](THIRD_PARTY.md).
+Esta implementação usa a base do projeto próprio `yguioliveira/Challenge` e componentes técnicos do grupo `Marcioalexs/ResidenciaIA`, com reutilização autorizada pelo usuário. A atribuição e os commits de origem estão em [THIRD_PARTY.md](docs/THIRD_PARTY.md).
 
 Não há uma licença pública ampla declarada para os componentes do grupo. A autorização deste projeto não concede automaticamente permissão de redistribuição a terceiros.

@@ -8,7 +8,7 @@
 4. A inferência usa o título/texto com MultinomialNB + TF-IDF e as medidas disponíveis com GaussianNB.
 5. A resposta inclui pistas, trechos, limites, perguntas e saídas experimentais. O frontend deixa os modelos em uma seção opcional.
 
-`App.tsx` cuida do estado e da composição. Componentes de análise renderizam as seções; os serviços ficam em `src/services/`. Explicações técnicas ficam em `src/content/modelFeatures.ts`, para facilitar revisão do texto sem percorrer a tela inteira.
+`App.tsx` cuida do estado e da composição. Componentes de análise renderizam as seções; os serviços ficam em `frontend/src/services/`. Explicações técnicas ficam em `frontend/src/content/modelFeatures.ts`, para facilitar revisão do texto sem percorrer a tela inteira.
 
 O globo usa uma importação dinâmica e não faz parte do arquivo inicial da aplicação. Nenhuma animação representa andamento confirmado da coleta ou confiança no resultado.
 
@@ -56,4 +56,4 @@ Os scripts antigos de LOF/SVD, que não pertenciam à inferência Naive Bayes do
 
 ## Dependências
 
-`requirements.txt` contém somente a lista de execução usada pelo deploy; `requirements-dev.txt` adiciona Uvicorn e HTTPX para desenvolvimento e testes. `pyproject.toml` mantém a versão Python e o entrypoint Vercel, com as mesmas dependências de execução. `package-lock.json` fixa a instalação npm.
+`requirements.txt` contém somente a lista de execução usada pelo deploy; `config/requirements-dev.txt` adiciona Uvicorn e HTTPX para desenvolvimento e testes. `pyproject.toml` mantém a versão Python e o entrypoint Vercel, com as mesmas dependências de execução. `package-lock.json` fixa a instalação npm.
