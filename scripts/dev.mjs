@@ -128,7 +128,7 @@ function checkPythonDependencies(python) {
       result.stderr?.trim() ||
       'dependências do backend'
     throw new Error(
-      `Dependências Python ausentes: ${missing}. Instale-as com .\\.venv\\Scripts\\python.exe -m pip install -r requirements-dev.txt`,
+      `Dependências Python ausentes: ${missing}. Instale-as com .\\.venv\\Scripts\\python.exe -m pip install -r config/requirements-dev.txt`,
     )
   }
 }
@@ -194,6 +194,10 @@ async function main() {
     process.execPath,
     [
       path.join(root, 'node_modules', 'vite', 'bin', 'vite.js'),
+      '--config',
+      path.join(root, 'config', 'vite.config.ts'),
+      '--configLoader',
+      'native',
       '--host',
       '127.0.0.1',
     ],

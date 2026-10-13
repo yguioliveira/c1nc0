@@ -1,6 +1,6 @@
 # Configuração
 
-Copie `.env.example` para `.env.local`. Sem Supabase, os campos `VITE_*` podem ficar vazios e a análise funciona normalmente.
+Copie `config/.env.example` para `.env.local`. Sem Supabase, os campos `VITE_*` podem ficar vazios e a análise funciona normalmente.
 
 | Variável                        | Onde é lida       | Finalidade                                                 |
 | ------------------------------- | ----------------- | ---------------------------------------------------------- |
