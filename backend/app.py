@@ -325,5 +325,18 @@ def analyze(request: AnalyzeRequest) -> dict:
 
 
 DIST_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "dist")
+
+
+class FrontendFiles(StaticFiles):
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if path in {".", "", "index.html"} or response.headers.get("content-type", "").startswith("text/html"):
+            # HTML selects this deployment's hashed assets; never retain an old entrypoint.
+            response.headers["Cache-Control"] = "no-store"
+            response.headers["CDN-Cache-Control"] = "no-store"
+            response.headers["Vercel-CDN-Cache-Control"] = "no-store"
+        return response
+
+
 if os.path.isdir(DIST_DIR):
-    app.mount("/", StaticFiles(directory=DIST_DIR, html=True), name="frontend")
+    app.mount("/", FrontendFiles(directory=DIST_DIR, html=True), name="frontend")
