@@ -1,0 +1,25 @@
+{
+  "source_repository": "Marcioalexs/ResidenciaIA",
+  "source_commit": "ea265ce528be8bb8e0e2f9ee99d10f16df535944",
+  "challenge_commit": "3fe28f888685313258b569c150df82294adcd8a9",
+  "files": {
+    "gaussian_nb_pipeline.joblib": {
+      "source_path": "c1nc0-confiabilidade/models/gaussian_nb_pipeline.joblib",
+      "bytes": 2348,
+      "sha256": "a606dd801faaf269b49514bacedde2f18686985b2b72fb10f2cf44552ddfb974",
+      "git_blob_sha": "763d222354bfac354bb749c89ac927d27d7bf50b"
+    },
+    "multinomial_nb.joblib": {
+      "source_path": "c1nc0-confiabilidade/models/multinomial_nb.joblib",
+      "bytes": 2787916,
+      "sha256": "7c55c4fa1500a84c1c43ecc45c160e46b1311e3d91fd4c59a133b7a4b2f88275",
+      "git_blob_sha": "c99f3ff969c4b55fa1936f7727bfa4c8f5ff38d9"
+    },
+    "tfidf_vectorizer.joblib": {
+      "source_path": "c1nc0-confiabilidade/models/tfidf_vectorizer.joblib",
+      "bytes": 1225150,
+      "sha256": "0b8738c9af7376bf44f8b0f8779cbd586d52f6bb5fd8d469fdd681fbad289b44",
+      "git_blob_sha": "6ce046d9332b74e409230f44de724c5b26144429"
+    }
+  }
+}

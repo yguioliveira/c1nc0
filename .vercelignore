@@ -1,0 +1,10 @@
+.git/
+node_modules/
+.venv/
+.runlogs/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+backend/evaluation_results.csv

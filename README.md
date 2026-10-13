@@ -1,41 +1,82 @@
-# C1NC0 — Painel de Pensamento Crítico
+# C1NC0
 
-Uma implementação própria para observar pistas em notícias e formular perguntas antes de compartilhar. Interface tecnológica original, em português, com tema escuro, observatório animado e entrada por link HTTPS ou texto colado. Não verifica fatos nem fornece probabilidade de veracidade.
+Aplicação React 19 + Vite 6 + TypeScript com API FastAPI e modelos Naive Bayes já treinados. O frontend chama `/api/analyze` no mesmo domínio. O feedback usa Supabase, opcionalmente.
 
-## Executar
+## Ambiente local (Windows / PowerShell)
 
-Python 3.12, preferencialmente em Linux:
+Use Node.js 24 e Python 3.12 (as versões do deploy).
 
-```sh
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 python scripts/prepare_models.py
-python -m pytest -q
-python app.py
+npm.cmd ci
+Copy-Item .env.example .env.local
+npm.cmd run dev
 ```
 
-No Windows, ative `.venv\Scripts\Activate.ps1`. O painel local abre em http://127.0.0.1:5050. O exemplo ilustrativo usa dados fictícios e permanece acessível mesmo quando a inferência estiver indisponível.
+A API inicia entre as portas 8000 e 8010; o Vite mostra seu endereço no terminal. Preencha `.env.local` apenas se quiser habilitar o feedback. Variáveis `VITE_*` são públicas e entram no bundle: nunca use chave Supabase `service_role` ou secret key.
 
-## Arquitetura
+`C1NC0_API_TARGET` é uma variável do processo que executa o Vite, usada ao iniciar a API separadamente. `npm run dev` a define automaticamente. `C1NC0_ALLOWED_ORIGINS` é uma variável do processo Python; para origens adicionais no desenvolvimento, defina `$env:C1NC0_ALLOWED_ORIGINS` antes de iniciar a API. O arquivo `.env.local` é carregado pelo Vite, não pelo backend.
 
-- Front-end próprio: HTML semântico, CSS responsivo e JavaScript, sem copiar o front-end do grupo. Não exige build Node.
-- Backend Flask: `POST /api/observe` entrega pistas sem carregar modelos. `POST /api/experimental` executa spaCy/GaussianNB/MultinomialNB apenas sob solicitação; `/api/analyze` mantém compatibilidade. Coleta HTTPS limitada, sem persistência de conteúdo. [Roteiro, seleção de medidas e desempenho](docs/GUIDANCE.md).
-- Binários materializados no build a partir do commit original fixado, com verificação de tamanho e SHA-256 antes de qualquer carregamento. Não são versionados neste repositório. Modelos carregados uma vez por processo, após validação de hashes. Versionamento de dependências e rejeição de incompatibilidade de scikit-learn.
-- As três observações públicas são autoria, data e referências externas. Os rótulos dos modelos e as 19 medidas são opcionais. Metadados ausentes são tratados como ausentes; o texto colado não inventa informações da página.
-- O coletor valida cada redirecionamento antes de conectar, fixa o IP validado, verifica TLS com o hostname original e limita tempo, tamanho, esquema e porta. Não coleta imagens ou links extraídos.
+O build usa o carregador nativo de configuração do Vite (`--configLoader native`), suportado pelo Node.js 24 para carregar `vite.config.ts` diretamente. Isso evita a etapa de empacotamento da configuração que foi bloqueada pelo ambiente restrito de validação.
 
-## Estado de validação
+## Verificações
 
-38 testes Python locais e 5 testes Node do roteiro passaram: hashes, quatro casos de paridade dos classificadores, validação da API, rótulos sem probabilidade, limites e SSRF. A extração spaCy foi bloqueada pela política de Controle de Aplicativo do Windows desta máquina; no CI Linux os 32 testes passaram, incluindo extração real e análise completa de texto. `tests/test_nlp.py` continua obrigatório e não deve ser ignorado para liberar deploy. Consulte [a auditoria](docs/AUDIT.md) para distinguir paridade de inferência de paridade completa da coleta/extração.
+```powershell
+npm.cmd run typecheck
+npm.cmd run build
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m unittest discover -s backend/tests -v
+```
 
-O tema escuro combina iluminação em ciano/violeta com um observatório decorativo, varredura orbital e transições dos resultados. O controle “Animações decorativas” pausa os efeitos e conserva as preferências de movimento e tamanho de texto no navegador; a preferência de movimento reduzido do dispositivo também é respeitada. Nenhuma animação representa uma medição ou probabilidade.
+`npm run preview` serve somente o frontend compilado. Para testar frontend e API juntos após o build:
 
-O layout foi inspecionado em desktop, 390 e 320 px, incluindo exemplo e detalhes. Axe-core 4.14.0 não encontrou violações nas regras WCAG avaliadas na entrada e nos detalhes expandidos; parte da análise de contraste exige revisão manual. Não há certificação WCAG nem teste de usabilidade com pessoas reais. [Critérios e relatório de acessibilidade](docs/ACCESSIBILITY.md).
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
 
-## Origem e publicação
+Abra `http://127.0.0.1:8000` e `http://127.0.0.1:8000/api/health`.
 
-Reutilização seletiva autorizada pelo usuário a partir de Marcioalexs/ResidenciaIA, commit `76889ab4de12586ae7b43a858bd90a64054cc3f0`. Veja [atribuição e escopo da autorização](THIRD_PARTY.md). Não há licença pública ampla concedida aos componentes do grupo.
+## Deploy na Vercel
 
-O projeto está preparado para Vercel, sem deploy executado e sem automação de deploy. [Preparação para Vercel](docs/VERCEL.md).
+1. Importe o repositório `yguioliveira/c1nc0` na conta/equipe correta.
+2. Use a raiz do repositório como Root Directory e **FastAPI** como Framework Preset. Não selecione Vite: o mesmo projeto deve servir a API e o frontend.
+3. Mantenha o Build Command definido em `vercel.json`: `python scripts/prepare_models.py && npm ci && npm run build`. Não configure Output Directory como `dist`; deixe o padrão do preset FastAPI. O backend monta `dist` e a Vercel reconhece os arquivos estáticos.
+4. Use Node.js 24.x. Python 3.12 está definido em `pyproject.toml`; o entrypoint é `backend.app:app`. Os três modelos do Challenge são materializados no build, com SHA-256 e tamanho conferidos, a partir do commit público fixado do grupo. Os binários não são versionados; entram no pacote da função após o download verificado.
+5. Para feedback, execute `supabase/feedback.sql` no projeto Supabase correto e configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` nas variáveis da Vercel para os ambientes desejados. A alternativa legada é `VITE_SUPABASE_ANON_KEY`. Sem essas variáveis o feedback fica desabilitado. Mudanças exigem novo build.
+6. `C1NC0_ALLOWED_ORIGINS` só é necessário se um frontend em outro domínio chamar a API. Informe origens separadas por vírgula, sem barra final. No mesmo domínio nenhuma configuração adicional é necessária.
+7. Após publicar, verifique `/`, um arquivo em `/assets/`, `/api/health` (model_ready e page_reading_ready devem estar true), a análise de uma notícia pública e o feedback, se configurado.
 
+O build local não valida o empacotamento Linux da Vercel, a conta/equipe, cotas ou permissões do Supabase. Confira os logs do primeiro deploy e o funcionamento da análise em produção. A função tem duração máxima configurada de 60 segundos; a interface aguarda até 30 segundos. Sites externos podem bloquear a leitura automática.
+
+Referência: https://vercel.com/docs/frameworks/backend/fastapi
+
+## Commit e envio
+
+Revise `git status` e `git diff` antes de commitar. Arquivos de ambiente, dependências, ambiente Python, build e metadados locais da Vercel ficam ignorados. `.env.example` é o único exemplo público. Preserve o manifesto backend/models/integrity.json e a preparação dos modelos no build.
+
+Confira `git remote -v`: o destino solicitado é `https://github.com/yguioliveira/c1nc0.git`. O remoto antigo pode ser mantido como `previous-origin`. Antes de enviar, confirme a conta autenticada, o destino e a branch. O push pode acionar deploy automático em projetos já conectados.
+
+```powershell
+git status
+git diff --check
+git log -1 --oneline
+git remote -v
+# Depois de revisar o commit e autorizar o envio:
+git push -u origin main
+```
+
+Se o remoto já tiver histórico, faça fetch e compare antes de enviar. Não use force push.
+
+## Base e leitura dos resultados
+
+Esta versão usa `yguioliveira/Challenge`, commit `3fe28f888685313258b569c150df82294adcd8a9`, como base, por solicitação do usuário. O destino das alterações é `yguioliveira/c1nc0`. O histórico anterior continua no Git; a aplicação Flask anterior foi substituída por React/Vite + FastAPI.
+
+Textos de leitura usam aproximadamente 17–20 px, e cartões ficam empilhados no celular. Autoria e data são pistas declaradas pela página. As medidas escolhidas para a leitura principal são referências externas, coincidência de palavras do título e quantidade de conteúdo capturado. Cada uma apresenta limite e ação prática. As 19 medidas e rótulos dos modelos ficam opcionais. Não há gráfico de probabilidade de veracidade nem votação por feature na tela principal. A checklist mostra a primeira etapa ainda não conferida; completá-la não confirma os fatos.
+
+O globo decorativo agora carrega separadamente: bundle inicial de aproximadamente 394 KB (125 KB gzip), contra 877 KB (247 KB gzip) na base. Essa medição não promete tempo de produção. O coletor HTTPS fixa o IP validado e limita a coleta a 2 MB, com orçamento de 10 s e timeout por operação de 4 s; DNS pode exceder o orçamento e cancelamento no cliente não necessariamente interrompe o servidor. O estado de espera não simula fases concluídas.
+
+As contagens linguísticas não disponíveis continuam ausentes e são imputadas pelo pipeline herdado; não houve treinamento ou alteração de pesos. Os três blobs são exatamente os do Challenge e da origem pública do grupo. O manifesto documenta hashes e versões de origem. Ainda há limites experimentais e possível sobreposição de conteúdos na avaliação do modelo. Uma classe do treinamento não é confirmação dos fatos.
+
+Validação local: build/TypeScript aprovados e 9 testes de API, modelos reais e coleta segura passaram. Navegador conferido em 320 px, com respostas e checklist. Não há certificação WCAG nem testes com usuários reais nesta etapa. Nenhum deploy foi executado.
