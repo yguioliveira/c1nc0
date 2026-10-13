@@ -1,6 +1,6 @@
 # C1NC0 — Painel de Pensamento Crítico
 
-Uma implementação própria para observar pistas em notícias e formular perguntas antes de compartilhar. Interface editorial original, em português, com entrada por link HTTPS ou texto colado. Não verifica fatos nem fornece probabilidade de veracidade.
+Uma implementação própria para observar pistas em notícias e formular perguntas antes de compartilhar. Interface tecnológica original, em português, com tema escuro, observatório animado e entrada por link HTTPS ou texto colado. Não verifica fatos nem fornece probabilidade de veracidade.
 
 ## Executar
 
@@ -28,6 +28,8 @@ No Windows, ative `.venv\Scripts\Activate.ps1`. O painel local abre em http://12
 ## Estado de validação
 
 30 testes locais passaram: hashes, quatro casos de paridade dos classificadores, validação da API, rótulos sem probabilidade, limites e SSRF. A extração spaCy foi bloqueada pela política de Controle de Aplicativo do Windows desta máquina; no CI Linux os 32 testes passaram, incluindo extração real e análise completa de texto. `tests/test_nlp.py` continua obrigatório e não deve ser ignorado para liberar deploy. Consulte [a auditoria](docs/AUDIT.md) para distinguir paridade de inferência de paridade completa da coleta/extração.
+
+O tema escuro combina iluminação em ciano/violeta com um observatório decorativo, varredura orbital e transições dos resultados. O controle “Animações decorativas” pausa os efeitos e conserva somente essa preferência no navegador; a preferência de movimento reduzido do dispositivo também é respeitada. Nenhuma animação representa uma medição ou probabilidade.
 
 O layout foi inspecionado em desktop, 390 e 320 px, incluindo exemplo e detalhes. Axe-core 4.14.0 não encontrou violações nas regras WCAG avaliadas na entrada e nos detalhes expandidos; parte da análise de contraste exige revisão manual. Não há certificação WCAG nem teste de usabilidade com pessoas reais. [Critérios e relatório de acessibilidade](docs/ACCESSIBILITY.md).
 
