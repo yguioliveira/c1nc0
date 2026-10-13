@@ -1,24 +1,21 @@
-name: Validate C1NC0
+name: Validate Challenge-based C1NC0
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  tests:
+  verify:
     runs-on: ubuntu-latest
-    env:
-      PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: pip
-      - run: pip install --no-compile -r requirements-dev.txt
-      - run: python scripts/prepare_models.py
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - run: node --test tests/guide.test.cjs
-      - run: python -m pytest -q
-      - run: python scripts/bundle_budget.py
-
+          node-version: '24'
+          cache: npm
+      - run: pip install -r backend/requirements.txt
+      - run: python scripts/prepare_models.py
+      - run: npm ci
+      - run: npm run build
+      - run: python -m unittest discover -s backend/tests -v
