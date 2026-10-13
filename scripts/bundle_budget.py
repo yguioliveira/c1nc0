@@ -3,7 +3,7 @@ from importlib.metadata import distribution
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 files={file.resolve() for file in (root/'models').rglob('*') if file.is_file()}
-for line in (root/'requirements-lock.txt').read_text(encoding='utf-8').splitlines():
+for line in (root/'requirements.txt').read_text(encoding='utf-8').splitlines():
     if not line or line.startswith('#'):
         continue
     name,version=line.split('==')
