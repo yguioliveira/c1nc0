@@ -1677,10 +1677,18 @@ input:focus-visible {
 }
 
 .feedback-dock {
-  position: relative;
+  position: fixed;
+  z-index: 30;
+  right: 24px;
+  bottom: 22px;
   display: flex;
-  justify-content: center;
-  padding: 24px 20px 32px;
+  align-items: center;
+}
+.feedback-dock[hidden] {
+  display: none;
+}
+.footer {
+  padding-bottom: 96px;
 }
 .feedback-trigger {
   display: inline-flex;
@@ -2004,6 +2012,10 @@ input:focus-visible {
   outline-offset: 3px;
 }
 @media (max-width: 620px) {
+  .feedback-dock {
+    right: 14px;
+    bottom: 14px;
+  }
   .feedback-trigger {
     padding: 12px 13px;
   }

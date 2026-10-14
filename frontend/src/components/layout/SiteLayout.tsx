@@ -89,7 +89,9 @@ export function Footer() {
           <br />
           DO PENSAMENTO CRÍTICO.
         </span>
-        <span className="footer-copy">© C1NC0 · 2025</span>
+        <span className="footer-copy">
+          © C1NC0 · {new Date().getFullYear()}
+        </span>
       </div>
     </footer>
   )
