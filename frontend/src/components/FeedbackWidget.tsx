@@ -17,6 +17,7 @@ const helpfulOptions = [
 
 export default function FeedbackWidget() {
   const [open, setOpen] = useState(false)
+  const [atPageEnd, setAtPageEnd] = useState(false)
   const [satisfaction, setSatisfaction] = useState(0)
   const [clarity, setClarity] = useState<
     (typeof clarityOptions)[number]['value'] | ''
@@ -28,6 +29,17 @@ export default function FeedbackWidget() {
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    const footer = document.getElementById('sobre')
+    if (!footer) return
+    const observer = new IntersectionObserver(([entry]) => {
+      setAtPageEnd(entry.isIntersecting)
+      if (!entry.isIntersecting) setOpen(false)
+    })
+    observer.observe(footer)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -84,7 +96,7 @@ export default function FeedbackWidget() {
 
   return (
     <>
-      <div className="feedback-dock">
+      <div className="feedback-dock" hidden={!atPageEnd}>
         <button
           className="feedback-trigger"
           type="button"
