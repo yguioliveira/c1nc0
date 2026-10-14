@@ -47,6 +47,18 @@ class DeploymentSmokeTests(unittest.TestCase):
         asset = next((dist / 'assets').glob('*.js'))
         self.assertEqual(self.client.get('/assets/' + asset.name).status_code, 200)
 
+    def test_html_is_not_cached_and_all_referenced_assets_exist(self):
+        import re
+        for path in ['/', '/index.html']:
+            response = self.client.get(path)
+            self.assertEqual(response.status_code, 200)
+            for header in ['cache-control', 'cdn-cache-control', 'vercel-cdn-cache-control']:
+                self.assertEqual(response.headers[header], 'no-store')
+            assets = re.findall(r'(?:src|href)="(/assets/[^\"]+)"', response.text)
+            self.assertGreaterEqual(len(assets), 2)
+            for asset in assets:
+                self.assertEqual(self.client.get(asset).status_code, 200, asset)
+
 
 if __name__ == '__main__':
     unittest.main()
