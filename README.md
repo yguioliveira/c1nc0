@@ -1,22 +1,71 @@
-# C1NC0 — Painel de Pensamento Crítico
+<p align="center">
+  <img src="docs/assets/banner.webp" width="100%" alt="C1NC0: o que conferir antes de compartilhar. Ao lado, o checklist da notícia gerado pela aplicação.">
+</p>
 
-**Uma pausa antes de compartilhar.** O C1NC0 ajuda a ler uma notícia com mais atenção: reúne pistas da página, explica seus limites e oferece um roteiro para consultar as fontes.
+# C1NC0, painel de pensamento crítico
 
-[Acessar o site](https://c1nc0.vercel.app/) · [Executar localmente](#executar-localmente) · [Arquitetura](docs/ARCHITECTURE.md) · [Deploy](docs/DEPLOYMENT.md)
+O C1NC0 ajuda a ler uma notícia com mais atenção. Você cola o link, e ele mostra o que a página informa, o que falta e por onde começar a conferir.
 
-> O C1NC0 não confirma os fatos nem calcula a chance de uma notícia ser verdadeira. Autor, data, links e padrões de escrita são pontos de partida para uma investigação humana.
+**[Abrir a demo](https://c1nc0.vercel.app)** · [Como funciona](#como-funciona) · [Minha contribuição](#minha-contribuição) · [Executar](#executar-localmente) · [English summary](#english-summary)
 
-## O que você pode fazer
+> [!IMPORTANT]
+> O C1NC0 não confirma fatos e não decide se uma notícia é verdadeira ou falsa. Autoria, data, links e padrões de escrita são pontos de partida para a investigação de quem lê.
 
-- Enviar o link HTTPS de uma notícia pública.
-- Consultar o título, resumo, data, site e autoria encontrados na página.
-- Entender referências externas, palavras em comum entre título e texto e quantidade de conteúdo capturado.
-- Ler uma ação prática e uma limitação para cada pista.
-- Seguir uma checklist adaptada aos trechos da notícia, com indicação do próximo passo.
-- Explorar, opcionalmente, as 19 medidas e os padrões associados aos modelos experimentais.
-- Enviar feedback, quando a integração opcional com Supabase estiver configurada.
+## O problema
 
-As marcações da checklist ficam no navegador. Concluir a lista registra seu percurso; não certifica a notícia.
+Uma manchete chega sem contexto, e conferir tudo dá trabalho. Um selo de "verdadeiro" ou "falso" gerado por um modelo daria uma certeza que ele não tem. A proposta aqui é outra: apontar o que observar e sugerir a próxima ação, deixando a conclusão com o leitor.
+
+## O que a ferramenta mostra
+
+<img src="docs/assets/resultado.webp" width="100%" alt="Resumo da notícia com título, site, data e autoria, seguido dos cartões sobre título e texto e sobre links citados.">
+
+- **Dados da publicação:** título, resumo, site, data e autoria, quando a página os declara.
+- **Pistas com limites:** links citados, palavras em comum entre título e texto e quanto texto foi capturado. Cada pista diz o que ela não prova.
+- **Trechos para conferir:** afirmações, números e falas que podem ser comparados com a fonte original.
+- **Checklist da notícia:** perguntas adaptadas à matéria, com o progresso salvo no navegador.
+- **Modelos, para quem quiser ver:** as medidas de texto usadas pelos classificadores ficam em uma área opcional.
+
+<img src="docs/assets/checklist.webp" width="100%" alt="Trechos selecionados para conferir e checklist com seis perguntas sobre a matéria.">
+
+<sub>Imagens: demo pública analisando uma matéria da Agência Brasil. A foto da matéria foi ocultada.</sub>
+
+## Como funciona
+
+```mermaid
+flowchart LR
+  A[Link da notícia] --> B[Coleta segura<br>FastAPI]
+  B --> C[Extração de título,<br>texto, data e links]
+  C --> D[Pistas e checklist]
+  C --> E[Classificadores<br>Naive Bayes]
+  D --> F[Interface React]
+  E -->|área opcional| F
+```
+
+**Processamento de linguagem natural (PLN)** transforma o texto em números: o TF-IDF dá mais peso às palavras que ajudam a distinguir um texto dos outros, e um segundo conjunto de medidas conta características como tamanho das frases e diversidade de vocabulário.
+
+**Machine learning** entra com o Naive Bayes, um classificador que estima a qual grupo de exemplos um texto mais se parece, com base em notícias rotuladas vistas no treinamento. São dois modelos: um Multinomial, sobre o TF-IDF, e um Gaussiano, sobre as medidas do texto.
+
+A semelhança com os exemplos não é uma checagem de fatos. Por isso a interface não apresenta o resultado dos modelos como probabilidade de a notícia ser verdadeira. A avaliação registrada e suas ressalvas estão em [`model_metadata.json`](backend/models/model_metadata.json) e no [repositório da equipe](https://github.com/GuiPreventi/C1NC0).
+
+## Minha contribuição
+
+No projeto da equipe, feito em um desafio de sete semanas da residência em IA:
+
+- fiquei responsável pelo **Naive Bayes**, o classificador supervisionado escolhido para a versão final;
+- participei da **integração** da interface em React com a API em Python;
+- trabalhei na leitura guiada de autoria, datas e links.
+
+Este repositório é a **minha versão**, com melhorias feitas depois da entrega: interface refeita, checklist adaptada à matéria, coleta de páginas com validações de segurança e testes automatizados.
+
+## Equipe e origem
+
+| Origem                                                                  | Papel                                                       |
+| ----------------------------------------------------------------------- | ----------------------------------------------------------- |
+| [GuiPreventi/C1NC0](https://github.com/GuiPreventi/C1NC0)               | Repositório do trabalho original em equipe                  |
+| [Marcioalexs/ResidenciaIA](https://github.com/Marcioalexs/ResidenciaIA) | Componentes técnicos e arquivos dos modelos usados no build |
+| Este repositório                                                        | Minha versão, com as melhorias posteriores                  |
+
+Os detalhes de reutilização e os commits de origem estão em [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
 
 ## Tecnologias
 
@@ -52,8 +101,6 @@ npm.cmd ci
 Copy-Item config/.env.example .env.local
 npm.cmd run dev
 ```
-
-O repositório é privado: o clone requer uma conta com acesso.
 
 ### Linux / macOS
 
@@ -97,7 +144,7 @@ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 
 Abra `http://127.0.0.1:8000` e `http://127.0.0.1:8000/api/health`.
 
-## Organização
+## Organização do código
 
 ```text
 frontend/
@@ -120,32 +167,26 @@ supabase/                  # SQL e instruções do feedback opcional
 
 Os arquivos de descoberta automática continuam na raiz: npm usa `package.json` e o lockfile; Vercel usa `vercel.json`, `pyproject.toml` e `requirements.txt`; Git e editores usam os arquivos de regras. A configuração do Prettier está no próprio `package.json`. O ambiente real `.env.local` fica na raiz e não é versionado.
 
-## Modelos e limites
+## Limitações
 
-Os modelos já vêm treinados. **Iniciar ou publicar o site não executa treinamento.** Os três joblibs são baixados de um commit fixado da origem do grupo, com tamanho e SHA-256 conferidos no preparo e antes do carregamento. Não há download de modelos durante uma requisição de análise.
-
-As medidas linguísticas não disponíveis usam referências aprendidas pelo pipeline. Portanto, as 19 entradas do modelo não representam 19 medições completas nem 19 checagens dos fatos. O rótulo `fake` ou `true` pertence ao conjunto de treinamento e pode estar errado para uma notícia nova.
-
-A coleta pode falhar em páginas com login, conteúdo carregado por JavaScript ou bloqueio de robôs. Metadados ausentes não provam falsidade; links encontrados não foram abertos para confirmar o que dizem. O texto extraído também pode incluir elementos além da matéria.
-
-O projeto tem testes de build, API, modelos reais e coleta segura. Não há certificação WCAG ou validação com pessoas reais registrada nesta etapa.
+- A coleta pode falhar em páginas com login, conteúdo carregado por JavaScript ou bloqueio de robôs.
+- Metadados ausentes não indicam que a notícia é falsa, e os links encontrados não são abertos para confirmar o que dizem.
+- Parte das medidas linguísticas do notebook original não é calculada pelo extrator atual e é preenchida por valores de referência do pipeline.
+- Os rótulos do conjunto de treinamento podem estar errados, e um modelo pode errar muito fora dele.
+- Não há certificação de acessibilidade nem validação com usuários registrada.
 
 ## Documentação
 
 - [Arquitetura e API](docs/ARCHITECTURE.md)
 - [Variáveis de ambiente e feedback](docs/CONFIGURATION.md)
-- [Deploy na Vercel e diagnóstico](docs/DEPLOYMENT.md)
-- [Origem, autorização e reutilização](docs/THIRD_PARTY.md)
-- [Configuração do Supabase](supabase/README.md)
+- [Deploy na Vercel](docs/DEPLOYMENT.md)
+- [Origem e reutilização](docs/THIRD_PARTY.md)
+- [Backend](backend/README.md) e [Supabase](supabase/README.md)
 
-## Desenvolvimento
+## Licença e créditos
 
-Antes de abrir um PR, execute `npm run format:check`, `npm run build` e os testes Python. O CI repete essas verificações no Linux e verifica o download dos modelos.
+Não há licença pública declarada: os componentes do grupo foram reutilizados com autorização, e isso não concede a terceiros permissão de redistribuição.
 
-Não versione `.env.local`, chaves, dependências, `dist/` ou binários dos modelos. Preserve o manifesto de integridade. Mudanças nas configurações da Vercel ou nas variáveis do frontend exigem novo build.
+## English summary
 
-## Origem e autorização
-
-Esta implementação usa a base do projeto próprio `yguioliveira/Challenge` e componentes técnicos do grupo `Marcioalexs/ResidenciaIA`, com reutilização autorizada pelo usuário. A atribuição e os commits de origem estão em [THIRD_PARTY.md](docs/THIRD_PARTY.md).
-
-Não há uma licença pública ampla declarada para os componentes do grupo. A autorização deste projeto não concede automaticamente permissão de redistribuição a terceiros.
+C1NC0 is a critical reading aid for news, with an interface in Portuguese. Paste a link and it shows the page metadata, cited links, excerpts worth checking and a reading checklist. It does not verify facts or label a story as true or false. Stack: React, TypeScript, FastAPI, scikit-learn (Gaussian and Multinomial Naive Bayes with TF-IDF). It started as a team project in an AI residency, where I owned the Naive Bayes classifier and helped integrate the interface with the API; this repository is my own version with later improvements.
